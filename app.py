@@ -13,9 +13,6 @@ st.set_page_config(
     layout="wide",
 )
 
-if active_mode == "upload":
-    main_view.render_upload_section(controller.kb.staff, config.GUIDES_DIR)
-
 if "GEMINI_API_KEY" not in st.secrets:
     st.error("API key not found. Add GEMINI_API_KEY in the app's Secrets.")
     st.stop()
@@ -43,7 +40,7 @@ main_view.render_hero_and_workload(controller.kb.staff)
 active_mode = main_view.render_portal_cards()
 
 if active_mode == "upload":
-    main_view.render_upload_section(controller.kb.staff)
+    main_view.render_upload_section(controller.kb.staff, config.GUIDES_DIR)
 else:
     main_view.render_header()
     request = main_view.read_user_input(config.SAMPLES)
