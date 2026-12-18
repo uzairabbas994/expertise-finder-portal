@@ -2,9 +2,10 @@
 from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
-DATA_DIR = BASE_DIR / "data"                      # staff.csv, projects.csv
+DATA_DIR = BASE_DIR / "data"                      # staff.csv, projects.csv, tech_checklists.json
 GUIDES_DIR = BASE_DIR / "guides"                  # troubleshooting guides (.md / .txt)
 PROMPT_FILE = BASE_DIR / "prompts" / "main_prompt.txt"
+CHECKLISTS_FILE = DATA_DIR / "tech_checklists.json"
 
 # Models are tried in order. If one is busy or retired, change these names.
 AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
