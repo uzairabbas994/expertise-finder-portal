@@ -1,3 +1,4 @@
+"""VIEW: Renders the UI cards, upload flow, header, and interactive workload."""
 import streamlit as st
 
 from models.doc_uploader import extract_uploaded_text, verify_uploader_from_staff
@@ -63,6 +64,11 @@ def render_portal_cards() -> str:
 
     st.divider()
     return st.session_state["active_portal_mode"]
+
+
+def render_header() -> None:
+    st.title("🔎 IT Support & Expertise Finder")
+    st.caption("Demo with made-up data. Suggestions only; a person decides.")
 
 
 def render_upload_section(staff_df) -> None:
