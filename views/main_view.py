@@ -19,9 +19,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 3. Optional collapsible interactive Bootstrap 5 workload view
-with st.expander("View Team Workload & Availability (Interactive)", expanded=False):
-    render_workload_widget(kb.staff)
+if staff_df is not None and not staff_df.empty:
+        with st.expander("View Team Workload & Availability (Interactive)", expanded=False):
+            render_workload_widget(staff_df)
 
 def render_header():
     st.title("🔎 IT Support & Expertise Finder")
