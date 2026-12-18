@@ -11,10 +11,12 @@ class SupportController:
         self.ai = ai
 
     def build_prompt(self, req: UserRequest) -> str:
+        checklists = getattr(self.kb, "checklists_text", "")
         return (
             self.kb.prompt_template.replace("GUIDE_HERE", self.kb.guides_text)
             .replace("STAFF_HERE", self.kb.staff_csv())
             .replace("PROJECTS_HERE", self.kb.projects_csv())
+            .replace("CHECKLISTS_HERE", checklists)
             .replace("NAME_HERE", req.name or "[your name]")
             .replace("DEPT_HERE", req.department or "[your department]")
             .replace("ERROR_HERE", req.error_message or "none")
