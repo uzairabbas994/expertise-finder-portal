@@ -1,0 +1,4 @@
+title,department,technologies,team_members,outcome
+Office Web Server Setup,Network,"Nginx, SSL, Linux","Ali Raza; Sara Khan",Delivered on time
+Customer Portal,Development,"Python, PostgreSQL, Redis, Nginx","Hina Malik; Omar Sheikh",Live since 2025
+Server Virtualization Upgrade,Systems,"Proxmox, backups","Zainab Ahmed",Reduced hardware by 40%
