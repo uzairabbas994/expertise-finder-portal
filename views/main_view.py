@@ -4,6 +4,7 @@ import streamlit as st
 from models.doc_uploader import extract_uploaded_text, verify_uploader_from_staff
 from views.styles import inject_custom_css
 from views.widgets import render_workload_widget
+from models.schemas import SupportResult, UserRequest
 
 
 @st.dialog("Verification Failed")
@@ -119,3 +120,63 @@ def render_upload_section(staff_df) -> None:
         for fname, content in active_docs.items():
             with st.expander(f"📎 {fname} ({len(content)} chars)"):
                 st.text(content[:1000] + ("..." if len(content) > 1000 else ""))
+
+
+def read_user_input(samples: dict[str, str]) -> UserRequest | None:
+    sample_choice = st.selectbox("Quick sample request", list(samples.keys()))
+    default_text = samples.get(sample_choice, "")
+
+    with st.form("support_request_form"):
+        name = st.text_input("Your Name", placeholder="e.g., Uzair Abbas")
+        department = st.text_input("Department / Location", placeholder="e.g., IT / Islamabad")
+        error_message = st.text_input("Error Message (if any)", placeholder="none")
+        text = st.text_area(
+            "Describe your IT issue or new project",
+            value=default_text,
+            height=120,
+            placeholder="Describe what happened or what project you need to plan...",
+        )
+        submitted = st.form_submit_button("Get Guidance", type="primary")
+
+    if not submitted:
+        return None
+
+    return UserRequest(
+        name=name.strip(),
+        department=department.strip(),
+        error_message=error_message.strip(),
+        text=text.strip(),
+    )
+
+
+def render_result(result: SupportResult) -> None:
+    tab1, tab2 = st.tabs(["📋 Guidance & Checklist", "✉️ Escalation Email"])
+
+    with tab1:
+        st.markdown(result.guidance)
+        st.download_button(
+            label="Download Guidance (.md)",
+            data=result.guidance,
+            file_name="it_support_guidance.md",
+            mime="text/markdown",
+        )
+
+    with tab2:
+        if result.email:
+            st.code(result.email, language="text")
+            st.download_button(
+                label="Download Escalation Email (.txt)",
+                data=result.email,
+                file_name="escalation_email.txt",
+                mime="text/plain",
+            )
+        else:
+            st.info("No separate escalation email section was generated.")
+
+
+def render_warning(message: str) -> None:
+    st.warning(message)
+
+
+def render_error(message: str) -> None:
+    st.error(message)
