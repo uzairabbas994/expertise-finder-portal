@@ -1,1 +1,7 @@
-
+name,department,skills,years_experience,workload_percent
+Ali Raza,Network,"Cisco switching, VLANs, firewall, Wi-Fi",8,80
+Sara Khan,Network,"pfSense, VPN, monitoring, Linux",5,40
+Hina Malik,Development,"Python, Streamlit, SQL, REST APIs",6,60
+Omar Sheikh,Development,"Nginx, Redis, Docker, PostgreSQL",7,30
+Zainab Ahmed,Systems,"Proxmox, Linux, backups, scripting",9,70
+Bilal Hussain,Systems,"Windows Server, Active Directory, M365",4,20
