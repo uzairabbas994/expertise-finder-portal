@@ -1,0 +1,4 @@
+project_name,department,app_or_system_type,tech_stack,resources_required,team_members,outcome
+Office Web Server Setup,Network,Reverse Proxy / Web Tier,Nginx; SSL; Linux,2,Ali Raza; Sara Khan,Delivered on time
+Customer Portal,Development,Full-Stack Web App,Python; PostgreSQL; Redis; Nginx,3,Hina Malik; Omar Sheikh,Live since 2025
+Server Virtualization Upgrade,Systems,Virtualization & Backup Host,Proxmox; Backups; Linux,2,Zainab Ahmed; Bilal Hussain,Reduced hardware by 40%
