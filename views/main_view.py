@@ -1,8 +1,27 @@
 """VIEW: everything the user sees (Streamlit). No business logic here."""
 import streamlit as st
-
+from views.styles import inject_custom_css
+from views.widgets import render_workload_widget
 from models.schemas import SupportResult, UserRequest
 
+# 1. Inject responsive CSS & animations
+inject_custom_css()
+
+#2. Hero header
+st.markdown(
+    """
+    <div class="hero-card">
+      <div class="hero-badge">Pak Angels Cohort 12 • Zero-Cost AI Portal</div>
+      <h1>Internal Expertise Finder &amp; Support Assistant</h1>
+      <p>Describe an IT issue or new project to get step-by-step troubleshooting, the best-matched specialist + backup based on live workload, and a ready-to-send escalation email.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# 3. Optional collapsible interactive Bootstrap 5 workload view
+with st.expander("View Team Workload & Availability (Interactive)", expanded=False):
+    render_workload_widget(kb.staff)
 
 def render_header():
     st.title("🔎 IT Support & Expertise Finder")
