@@ -1,0 +1,10 @@
+{
+  "web_or_portal": {
+    "core_stack": ["Nginx", "SQL / PostgreSQL", "Redis (caching/sessions)", "SSL/TLS certificate"],
+    "often_forgotten": ["Automated DB & config backups", "Health checks & monitoring/alerts", "Rate limiting & firewall/WAF rules", "Staging vs. prod env separation", "Log rotation & retention"]
+  },
+  "infrastructure_or_voip": {
+    "core_stack": ["VLANs / routing", "Firewall / NAT / ACLs", "SIP / trunking or hypervisor"],
+    "often_forgotten": ["Failover / redundancy testing", "QoS / bandwidth / latency baseline", "Time sync (NTP)", "Access control & audit logging", "Rollback / runbook documentation"]
+  }
+}
