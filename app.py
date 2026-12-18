@@ -65,6 +65,7 @@ PROJECTS_HERE
 
 USER NAME: NAME_HERE
 USER DEPARTMENT OR LOCATION: DEPT_HERE
+ERROR MESSAGE FROM USER: ERROR_HERE
 
 USER REQUEST:
 REQUEST_HERE
@@ -75,11 +76,12 @@ Write your answer in this order with short headings:
 One or two lines on the likely problem type.
 
 ## 2. Try these steps first
-Numbered steps from the guide that fit this request, in the right order. Give exact commands where relevant.
-Say what the user should note down at each step (for example any error message or code).
+Pick the problem type in the guide that matches the request. Copy ALL of its steps, in the same order,
+with the exact commands. Do not skip, merge or reorder any step. After each step add a short
+"Note down:" line saying what the user should record (for example any error message or the IP shown).
 If the request is not a support problem (for example a new project), skip to section 3.
 
-## 3. If it is still not fixed
+## 3. Suggested contact if still not fixed
 Say when to escalate. Name the best person and a backup from the staff data, with the matching skill
 or past project as evidence and their workload %. If the best person is above 75% workload, favour the backup.
 For new projects, also list suggested technologies and a setup checklist including items people often forget.
@@ -87,12 +89,13 @@ If the data does not cover the request, say what is missing instead of guessing.
 
 Then write exactly the line ===EMAIL=== and after it an email the user can send to IT support.
 The email must start with a line beginning "Subject:" and then contain: a greeting, a short description of
-the problem, the exact error message or code (write [add error message] if unknown), a list of the steps
-tried (use the steps from section 2), the user's name and department, and a thanks. Keep it under 150 words.
-Do not include passwords or secrets in the email."""
+the problem, the error message exactly as given in ERROR MESSAGE FROM USER (if it says none, write
+[add error message]), a list of the steps tried (use the steps from section 2), the user's name and
+department, and a thanks. Keep it under 150 words. Do not include passwords or secrets in the email."""
 
 
 def ask_ai(prompt):
+    """Try each model, retrying briefly when the service is busy."""
     last_error = None
     for model in MODELS:
         for attempt in range(3):
@@ -125,6 +128,7 @@ text = st.text_area("Describe your issue or project", value=SAMPLES[choice], hei
 col1, col2 = st.columns(2)
 name = col1.text_input("Your name (optional)")
 dept = col2.text_input("Department / location (optional)")
+error_text = st.text_input("Exact error message or code (if any)")
 
 if st.button("Find"):
     if not text.strip():
@@ -138,6 +142,7 @@ if st.button("Find"):
                     .replace("PROJECTS_HERE", projects.to_csv(index=False))
                     .replace("NAME_HERE", name or "[your name]")
                     .replace("DEPT_HERE", dept or "[your department]")
+                    .replace("ERROR_HERE", error_text or "none")
                     .replace("REQUEST_HERE", text)
                 )
                 answer = ask_ai(prompt)
@@ -148,7 +153,14 @@ if st.button("Find"):
                 st.markdown(main.strip())
                 if email.strip():
                     st.subheader("📧 Email to IT Support")
-                    st.code(email.strip(), language=None)
-                    st.caption("Use the copy icon on the box. Delete any step you did not actually try before sending.")
+                    try:
+                        st.code(email.strip(), language=None, wrap_lines=True)
+                    except TypeError:
+                        st.text_area("Email", email.strip(), height=320)
+                    st.caption(
+                        "Use the copy icon. Delete any step you did not actually try before sending."
+                    )
             except Exception as e:
-                st.error(f"The AI service is busy or unavailable. Please try again in a minute. ({e})")
+                st.error(
+                    f"The AI service is busy or unavailable. Please try again in a minute. ({e})"
+                )
