@@ -37,17 +37,23 @@ except Exception as e:  # noqa: BLE001
     st.stop()
 
 main_view.render_hero_and_workload(controller.kb.staff)
-main_view.render_header()
-request = main_view.read_user_input(config.SAMPLES)
+active_mode = main_view.render_portal_cards()
 
-if request is not None:
-    try:
-        with st.spinner("Working on it..."):
-            result = controller.handle(request)
-        main_view.render_result(result)
-    except ValueError as e:
-        main_view.render_warning(str(e))
-    except Exception as e:  # noqa: BLE001
-        main_view.render_error(
-            f"The AI service is busy or unavailable. Please try again in a minute. ({e})"
-        )
+if active_mode == "upload":
+    main_view.render_upload_section(controller.kb.staff)
+else:
+    main_view.render_header()
+    request = main_view.read_user_input(config.SAMPLES)
+
+    if request is not None:
+        extra_guides = "\n\n".join(st.session_state.get("uploaded_docs", {}).values())
+        try:
+            with st.spinner("Working on it..."):
+                result = controller.handle(request, extra_guides=extra_guides)
+            main_view.render_result(result)
+        except ValueError as e:
+            main_view.render_warning(str(e))
+        except Exception as e:  # noqa: BLE001
+            main_view.render_error(
+                f"The AI service is busy or unavailable. Please try again in a minute. ({e})"
+            )
