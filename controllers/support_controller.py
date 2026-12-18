@@ -10,10 +10,17 @@ class SupportController:
         self.kb = knowledge
         self.ai = ai
 
-    def build_prompt(self, req: UserRequest) -> str:
+    def build_prompt(self, req: UserRequest, extra_guides: str = "") -> str:
         checklists = getattr(self.kb, "checklists_text", "")
+        combined_guides = self.kb.guides_text
+        if extra_guides.strip():
+            combined_guides = (
+                f"{combined_guides}\n\n"
+                f"--- UPLOADED SUPPORT DOCUMENTS ---\n{extra_guides.strip()}"
+            )
+
         return (
-            self.kb.prompt_template.replace("GUIDE_HERE", self.kb.guides_text)
+            self.kb.prompt_template.replace("GUIDE_HERE", combined_guides)
             .replace("STAFF_HERE", self.kb.staff_csv())
             .replace("PROJECTS_HERE", self.kb.projects_csv())
             .replace("CHECKLISTS_HERE", checklists)
@@ -23,10 +30,10 @@ class SupportController:
             .replace("REQUEST_HERE", req.text)
         )
 
-    def handle(self, req: UserRequest) -> SupportResult:
+    def handle(self, req: UserRequest, extra_guides: str = "") -> SupportResult:
         if not req.text.strip():
             raise ValueError("Please describe your issue or project first.")
-        answer = self.ai.generate(self.build_prompt(req))
+        answer = self.ai.generate(self.build_prompt(req, extra_guides=extra_guides))
         if EMAIL_MARKER in answer:
             guidance, email = answer.split(EMAIL_MARKER, 1)
         else:
