@@ -8,18 +8,21 @@ from models.schemas import SupportResult, UserRequest
 inject_custom_css()
 
 #2. Hero header
-st.markdown(
-    """
-    <div class="hero-card">
-      <div class="hero-badge">Pak Angels Cohort 12 • Zero-Cost AI Portal</div>
-      <h1>Internal Expertise Finder &amp; Support Assistant</h1>
-      <p>Describe an IT issue or new project to get step-by-step troubleshooting, the best-matched specialist + backup based on live workload, and a ready-to-send escalation email.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+def render_hero_and_workload(staff_df) -> None:
+    inject_custom_css()
 
-if staff_df is not None and not staff_df.empty:
+    st.markdown(
+        """
+        <div class="hero-card">
+          <div class="hero-badge">Pak Angels Cohort 12 • Zero-Cost AI Portal</div>
+          <h1>Internal Expertise Finder &amp; Support Assistant</h1>
+          <p>Describe an IT issue or new project to get step-by-step troubleshooting, the best-matched specialist + backup based on live workload, and a ready-to-send escalation email.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if staff_df is not None and not staff_df.empty:
         with st.expander("View Team Workload & Availability (Interactive)", expanded=False):
             render_workload_widget(staff_df)
 
