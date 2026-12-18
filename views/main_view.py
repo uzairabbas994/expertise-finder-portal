@@ -5,6 +5,9 @@ from models.doc_uploader import extract_uploaded_text, verify_uploader_from_staf
 from views.styles import inject_custom_css
 from views.widgets import render_workload_widget
 from models.schemas import SupportResult, UserRequest
+from pathlib import Path
+from models.guide_writer import save_guide_to_folder
+
 
 
 @st.dialog("Verification Failed")
@@ -16,6 +19,17 @@ def show_error_popup(message: str) -> None:
     if st.button("Close", use_container_width=True):
         st.rerun()
 
+# Inside render_upload_section(staff_df, guides_dir: Path):
+if st.button("💾 Save Extracted Guide to guides/ Folder"):
+    saved_path = save_guide_to_folder(
+        guides_dir=guides_dir,
+        title_or_filename=uploaded_file.name,
+        content=extracted_text,
+        ext="md",
+    )
+    st.cache_resource.clear()
+    st.success(f"Saved guide to `{saved_path.relative_to(saved_path.parent.parent)}` and refreshed knowledge base.")
+    st.rerun()
 
 def render_hero_and_workload(staff_df) -> None:
     inject_custom_css()
