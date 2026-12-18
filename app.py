@@ -7,7 +7,11 @@ from models.ai_model import AIClient
 from models.data_model import load_knowledge_base
 from views import main_view
 
-st.set_page_config(page_title="IT Support & Expertise Finder", page_icon="🔎")
+st.set_page_config(
+    page_title="IT Support & Expertise Finder",
+    page_icon="🔎",
+    layout="wide",
+)
 
 if "GEMINI_API_KEY" not in st.secrets:
     st.error("API key not found. Add GEMINI_API_KEY in the app's Secrets.")
@@ -16,7 +20,12 @@ if "GEMINI_API_KEY" not in st.secrets:
 
 @st.cache_resource
 def build_controller() -> SupportController:
-    knowledge = load_knowledge_base(config.DATA_DIR, config.GUIDES_DIR, config.PROMPT_FILE)
+    knowledge = load_knowledge_base(
+        config.DATA_DIR,
+        config.GUIDES_DIR,
+        config.PROMPT_FILE,
+        getattr(config, "CHECKLISTS_FILE", None),
+    )
     ai = AIClient(st.secrets["GEMINI_API_KEY"], config.AI_MODELS, config.MAX_RETRIES)
     return SupportController(knowledge, ai)
 
@@ -27,6 +36,7 @@ except Exception as e:  # noqa: BLE001
     st.error(f"Could not load the data, guides or prompt files: {e}")
     st.stop()
 
+main_view.render_hero_and_workload(controller.kb.staff)
 main_view.render_header()
 request = main_view.read_user_input(config.SAMPLES)
 
