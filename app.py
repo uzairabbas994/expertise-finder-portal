@@ -36,12 +36,14 @@ except Exception as e:  # noqa: BLE001
     st.error(f"Could not load the data, guides or prompt files: {e}")
     st.stop()
 
-main_view.render_hero_and_workload(controller.kb.staff)
+main_view.render_hero()
 active_mode = main_view.render_portal_cards()
 
 if active_mode == "upload":
     main_view.render_upload_section(controller.kb.staff, config.GUIDES_DIR)
-else:
+elif active_mode == "workload":
+    main_view.render_workload_section(controller.kb.staff)
+elif active_mode == "support":
     main_view.render_header()
     request = main_view.read_user_input(config.SAMPLES)
 
