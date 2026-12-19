@@ -1,4 +1,4 @@
-"""VIEW: Renders hero, workload widget, two-card portal, upload flow, and support results."""
+"""VIEW: Renders hero, 3-card portal with hover effects, auth-gated workload, upload flow, and support results."""
 from pathlib import Path
 import streamlit as st
 
@@ -19,8 +19,39 @@ def show_error_popup(message: str) -> None:
         st.rerun()
 
 
-def render_hero_and_workload(staff_df) -> None:
+def _inject_portal_card_css() -> None:
+    st.markdown(
+        """
+        <style>
+        /* Make the 3 portal card buttons taller, roomier, with smooth hover shadow */
+        div[data-testid="stHorizontalBlock"] .stButton > button {
+            min-height: 92px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+        }
+        div[data-testid="stHorizontalBlock"] .stButton > button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.35);
+            border-color: rgba(96, 165, 250, 0.85);
+        }
+        div[data-testid="stHorizontalBlock"] .stButton > button:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_hero() -> None:
     inject_custom_css()
+    _inject_portal_card_css()
 
     st.markdown(
         """
@@ -33,22 +64,20 @@ def render_hero_and_workload(staff_df) -> None:
         unsafe_allow_html=True,
     )
 
-    if staff_df is not None and not staff_df.empty:
-        with st.expander("View Team Workload & Availability (Interactive)", expanded=False):
-            render_workload_widget(staff_df)
 
-
-def render_portal_cards() -> str:
+def render_portal_cards() -> str | None:
     if "active_portal_mode" not in st.session_state:
-        st.session_state["active_portal_mode"] = "support"
+        st.session_state["active_portal_mode"] = None
 
-    col1, col2 = st.columns(2, gap="medium")
+    col1, col2, col3 = st.columns(3, gap="medium")
+
     with col1:
         is_support = st.session_state["active_portal_mode"] == "support"
         if st.button(
             "🛠️ Technical Support",
             use_container_width=True,
             type="primary" if is_support else "secondary",
+            key="card_support",
         ):
             st.session_state["active_portal_mode"] = "support"
             st.rerun()
@@ -60,13 +89,71 @@ def render_portal_cards() -> str:
             "📄 Upload Support Document",
             use_container_width=True,
             type="primary" if is_upload else "secondary",
+            key="card_upload",
         ):
             st.session_state["active_portal_mode"] = "upload"
             st.rerun()
         st.caption("Authorized staff can upload Word (.docx), PDF, or CSV support docs.")
 
-    st.divider()
+    with col3:
+        is_workload = st.session_state["active_portal_mode"] == "workload"
+        if st.button(
+            "📊 Team Workload & Availability",
+            use_container_width=True,
+            type="primary" if is_workload else "secondary",
+            key="card_workload",
+        ):
+            st.session_state["active_portal_mode"] = "workload"
+            st.rerun()
+        st.caption("Verify your name & designation to view live team workload.")
+
+    if st.session_state["active_portal_mode"] is not None:
+        st.divider()
+
     return st.session_state["active_portal_mode"]
+
+
+def render_workload_section(staff_df) -> None:
+    st.subheader("📊 Team Workload & Availability")
+
+    if st.session_state.get("workload_verified", False):
+        user_label = st.session_state.get("workload_verified_user", "Authorized user")
+        c_info, c_lock = st.columns([4, 1])
+        with c_info:
+            st.success(f"Access granted for **{user_label}**.")
+        with c_lock:
+            if st.button("Lock View", use_container_width=True, key="lock_workload_btn"):
+                st.session_state["workload_verified"] = False
+                st.session_state.pop("workload_verified_user", None)
+                st.rerun()
+
+        if staff_df is not None and not staff_df.empty:
+            render_workload_widget(staff_df)
+        else:
+            st.info("No team workload data found in staff.csv.")
+        return
+
+    st.write(
+        "Verify your identity against `staff.csv` to view team workload and availability."
+    )
+    with st.form("workload_verify_form", clear_on_submit=False):
+        name = st.text_input("User Name", placeholder="e.g., Ali Raza", key="wl_name")
+        designation = st.text_input(
+            "Designation / Department",
+            placeholder="e.g., Network (or VoIP Engineer if in designation column)",
+            key="wl_role",
+        )
+        submitted = st.form_submit_button("Verify & View Workload", type="primary")
+
+    if submitted:
+        is_valid, msg = verify_uploader_from_staff(staff_df, name, designation)
+        if not is_valid:
+            show_error_popup(msg)
+            return
+
+        st.session_state["workload_verified"] = True
+        st.session_state["workload_verified_user"] = msg.replace("Verified ", "").rstrip(".")
+        st.rerun()
 
 
 def render_header() -> None:
