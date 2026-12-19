@@ -298,6 +298,7 @@ def render_workload_section(staff_df) -> None:
 
 
 def render_header() -> None:
+    st.subheader("Tech Support")
     st.caption("Demo with made-up data. Suggestions only; a person decides.")
 
 
