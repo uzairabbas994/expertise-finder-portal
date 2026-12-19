@@ -1,4 +1,4 @@
-"""VIEW: Renders hero, 3-card portal with hover effects, auth-gated workload, upload flow, and support results."""
+"""VIEW: Renders hero, 3-card portal with hover effects, auth-gated workload cards, upload flow, and support results."""
 from pathlib import Path
 import streamlit as st
 
@@ -23,16 +23,32 @@ def _inject_portal_card_css() -> None:
     st.markdown(
         """
         <style>
-        /* Make the 3 portal card buttons taller, roomier, with smooth hover shadow */
+        /* Slightly larger base & form label typography for recorded demos */
+        html, body, [class*="css"] {
+            font-size: 15.5px;
+        }
+        div[data-testid="stWidgetLabel"] label,
+        div[data-testid="stWidgetLabel"] p {
+            font-size: 0.98rem !important;
+            font-weight: 600 !important;
+        }
+        .portal-card-sub {
+            font-size: 0.92rem;
+            color: #94a3b8;
+            margin-top: 6px;
+            line-height: 1.35;
+        }
+
+        /* Taller, roomier 3-card buttons with hover lift & shadow */
         div[data-testid="stHorizontalBlock"] .stButton > button {
             min-height: 92px;
             padding: 18px 20px;
             border-radius: 14px;
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             font-weight: 600;
             letter-spacing: 0.2px;
             transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
         }
         div[data-testid="stHorizontalBlock"] .stButton > button:hover {
             transform: translateY(-4px);
@@ -42,6 +58,70 @@ def _inject_portal_card_css() -> None:
         div[data-testid="stHorizontalBlock"] .stButton > button:active {
             transform: translateY(-1px);
             box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+        }
+
+        /* Theme-matched employee workload cards */
+        .workload-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 10px;
+        }
+        @media (max-width: 900px) {
+            .workload-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 600px) {
+            .workload-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .wl-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+        .wl-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+        .wl-name {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .wl-badge {
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+        .wl-meta {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .wl-bar-bg {
+            width: 100%;
+            height: 7px;
+            background: rgba(51, 65, 85, 0.85);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .wl-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+        .wl-status {
+            font-size: 0.92rem;
+            font-weight: 600;
         }
         </style>
         """,
@@ -81,7 +161,10 @@ def render_portal_cards() -> str | None:
         ):
             st.session_state["active_portal_mode"] = "support"
             st.rerun()
-        st.caption("Troubleshooting guides, expertise finder, and escalation email.")
+        st.markdown(
+            '<div class="portal-card-sub">Troubleshooting guides, expertise finder, and escalation email.</div>',
+            unsafe_allow_html=True,
+        )
 
     with col2:
         is_upload = st.session_state["active_portal_mode"] == "upload"
@@ -93,7 +176,10 @@ def render_portal_cards() -> str | None:
         ):
             st.session_state["active_portal_mode"] = "upload"
             st.rerun()
-        st.caption("Authorized staff can upload Word (.docx), PDF, or CSV support docs.")
+        st.markdown(
+            '<div class="portal-card-sub">Authorized staff can upload Word (.docx), PDF, or CSV support docs.</div>',
+            unsafe_allow_html=True,
+        )
 
     with col3:
         is_workload = st.session_state["active_portal_mode"] == "workload"
@@ -105,12 +191,64 @@ def render_portal_cards() -> str | None:
         ):
             st.session_state["active_portal_mode"] = "workload"
             st.rerun()
-        st.caption("Verify your name & designation to view live team workload.")
+        st.markdown(
+            '<div class="portal-card-sub">Verify your name &amp; designation to view live team workload.</div>',
+            unsafe_allow_html=True,
+        )
 
     if st.session_state["active_portal_mode"] is not None:
         st.divider()
 
     return st.session_state["active_portal_mode"]
+
+
+def render_workload_cards(staff_df) -> None:
+    cards_html = ['<div class="workload-grid">']
+
+    for _, row in staff_df.iterrows():
+        name = str(row.get("name", "Unknown")).strip()
+        dept = str(row.get("department", "General")).strip()
+        exp = row.get("years_experience", "")
+        exp_text = f"{exp}y exp" if str(exp).strip() != "" else ""
+        meta = f"{dept}, {exp_text}" if exp_text else dept
+
+        try:
+            load = int(float(row.get("workload_percent", 0)))
+        except (ValueError, TypeError):
+            load = 0
+        load = max(0, min(load, 100))
+
+        if load >= 80:
+            color = "#ef4444"
+            badge_bg = "rgba(239, 68, 68, 0.18)"
+            status = "Overloaded, use backup"
+        elif load >= 60:
+            color = "#f59e0b"
+            badge_bg = "rgba(245, 158, 11, 0.18)"
+            status = "Busy"
+        else:
+            color = "#22c55e"
+            badge_bg = "rgba(34, 197, 94, 0.18)"
+            status = "Available"
+
+        cards_html.append(
+            f"""
+            <div class="wl-card">
+              <div class="wl-top">
+                <span class="wl-name">{name}</span>
+                <span class="wl-badge" style="color:{color}; background:{badge_bg};">{load}%</span>
+              </div>
+              <div class="wl-meta">{meta}</div>
+              <div class="wl-bar-bg">
+                <div class="wl-bar-fill" style="width:{load}%; background:{color};"></div>
+              </div>
+              <div class="wl-status" style="color:{color};">{status}</div>
+            </div>
+            """
+        )
+
+    cards_html.append("</div>")
+    st.markdown("".join(cards_html), unsafe_allow_html=True)
 
 
 def render_workload_section(staff_df) -> None:
@@ -128,7 +266,10 @@ def render_workload_section(staff_df) -> None:
                 st.rerun()
 
         if staff_df is not None and not staff_df.empty:
-            render_workload_widget(staff_df)
+            render_workload_cards(staff_df)
+            show_table = st.toggle("Show detailed table view", value=False, key="wl_table_toggle")
+            if show_table:
+                render_workload_widget(staff_df)
         else:
             st.info("No team workload data found in staff.csv.")
         return
@@ -157,7 +298,6 @@ def render_workload_section(staff_df) -> None:
 
 
 def render_header() -> None:
-    st.title("🔎 IT Support & Expertise Finder")
     st.caption("Demo with made-up data. Suggestions only; a person decides.")
 
 
