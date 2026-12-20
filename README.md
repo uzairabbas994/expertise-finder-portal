@@ -94,7 +94,7 @@ prompts/                    # main prompt template
 | Name | Role |
 |---|---|
 | Uzair Abbas | Technical lead / builder |
-| GUl Suma | PMO |
+| Gul Suma | PMO |
 | Kouser Zamman | Compliance |
 | Israr Ahmad | VoIP engineer |
 
