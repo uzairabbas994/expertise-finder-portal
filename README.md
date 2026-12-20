@@ -5,7 +5,7 @@ Internal Expertise Finder &amp; Project Planning Portal
 AI-assisted first-line IT support and expert matching for internal teams.
 Built for the Pak Angels GenAI & Agentic AI Training (Cohort 12) Mid Hackathon.
 
-**Live app:** (https://expertise-finder-app-madgwmgi8wvxp9hhmvwpga.streamlit.app/)
+**Live app:** https://expertise-finder-app-madgwmgi8wvxp9hhmvwpga.streamlit.app/
 
 ## The problem
 
