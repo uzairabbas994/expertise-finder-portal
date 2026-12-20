@@ -1,6 +1,6 @@
 # expertise-finder-portal
 Internal Expertise Finder &amp; Project Planning Portal
-# Internal Expertise Finder & Project Planning Portal
+f# IT Support & Expertise Finder
 
 AI-assisted first-line IT support and expert matching for internal teams.
 Built for the Pak Angels GenAI & Agentic AI Training (Cohort 12) Mid Hackathon.
