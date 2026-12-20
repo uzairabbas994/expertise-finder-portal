@@ -1,11 +1,11 @@
 # expertise-finder-portal
 Internal Expertise Finder &amp; Project Planning Portal
-f# IT Support & Expertise Finder
+# Internal Expertise Finder & Project Planning Portal
 
 AI-assisted first-line IT support and expert matching for internal teams.
 Built for the Pak Angels GenAI & Agentic AI Training (Cohort 12) Mid Hackathon.
 
-**Live app:** <paste your Streamlit link here>
+**Live app:** (https://expertise-finder-app-madgwmgi8wvxp9hhmvwpga.streamlit.app/)
 
 ## The problem
 
@@ -15,13 +15,13 @@ delayed because setup items are forgotten each time.
 
 ## What it does
 
-1. **Technical Support:** describe an issue and get step-by-step troubleshooting,
+1. **Technical Support:** Describe an issue and get step-by-step troubleshooting,
    the best-matched specialist plus a backup (based on workload), and a
    ready-to-send escalation email.
-2. **Upload Support Document:** authorized staff add Word, PDF or CSV guides that
+2. **Upload Support Document:** Authorized staff add Word, PDF, or CSV guides that
    the assistant then uses.
-3. **Team Workload & Availability:** colour-coded workload cards
-   (available, busy, overloaded) from the staff data.
+3. **Team Workload & Availability:** Color-coded workload cards
+   (`available`, `busy`, `overloaded`) from the staff data.
 
 ## Architecture
 
@@ -57,14 +57,20 @@ GitHub, Streamlit Community Cloud.
 ## Project structure
 
 ```
-app.py                      entry point
-config.py                   settings
-models/                     data loading, AI client, document upload
-views/                      Streamlit screens
-controllers/                prompt building and answer handling
-data/                       staff.csv, projects.csv (made-up sample data)
-guides/                     troubleshooting guides (editable by teammates)
-prompts/                    main prompt template
+app.py                      # entry point and session state
+config.py                   # settings
+controllers/
+  support_controller.py     # prompt building, access checks, answer handling
+models/
+  data_model.py             # staff/project data loading & workload logic
+  ai_model.py               # Gemini API client
+  doc_uploader.py           # document parsing/upload handling
+  guide_writer.py           # guide updates and knowledge writes
+views/
+  main_view.py              # Streamlit UI screens and cards
+data/                       # staff.csv, projects.csv (made-up sample data)
+guides/                     # troubleshooting guides (editable by teammates)
+prompts/                    # main prompt template
 ```
 
 ## Run it yourself
@@ -88,9 +94,9 @@ prompts/                    main prompt template
 | Name | Role |
 |---|---|
 | Uzair Abbas | Technical lead / builder |
-| <name> | PMO |
-| <name> | Compliance |
-| <name> | VoIP engineer |
+| GUl Suma | PMO |
+| Kouser Zamman | Compliance |
+| Israr Ahmad | VoIP engineer |
 
 ## Roadmap (final hackathon)
 
